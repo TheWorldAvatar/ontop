@@ -56,7 +56,10 @@ public class SparqlQueryExecutor {
                 TupleQuery selectQuery = (TupleQuery) q;
                 response.setCharacterEncoding("UTF-8");
 
-                if ("*/*".equals(accept) || accept.contains("json")) {
+                if (accept.contains("binary")) {
+                    response.setHeader(CONTENT_TYPE, "application/x-binary-rdf-results-table");
+                    evaluateSelectQuery(selectQuery, new BinaryQueryResultWriter(bao), response);
+                } else if ("*/*".equals(accept) || accept.contains("json")) {
                     response.setHeader(CONTENT_TYPE, "application/sparql-results+json;charset=UTF-8");
                     evaluateSelectQuery(selectQuery, new SPARQLResultsJSONWriter(bao), response);
                 } else if (accept.contains("xml")) {
