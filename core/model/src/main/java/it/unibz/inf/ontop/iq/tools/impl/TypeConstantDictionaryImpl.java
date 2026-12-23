@@ -35,7 +35,7 @@ public class TypeConstantDictionaryImpl implements TypeConstantDictionary {
     }
 
     @Override
-    public DBConstant convert(RDFTermTypeConstant termTypeConstant) {
+    public synchronized DBConstant convert(RDFTermTypeConstant termTypeConstant) {
         if (typeToIntMap.containsKey(termTypeConstant))
             return typeToIntMap.get(termTypeConstant);
 
@@ -46,13 +46,13 @@ public class TypeConstantDictionaryImpl implements TypeConstantDictionary {
     }
 
     @Override
-    public RDFTermTypeConstant convert(DBConstant constant) {
+    public synchronized RDFTermTypeConstant convert(DBConstant constant) {
         return Optional.ofNullable(intToTypeMap.get(constant))
                 .orElseThrow(() -> new NoIntConstantForTermTypeConstantException(constant));
     }
 
     @Override
-    public ImmutableBiMap<DBConstant, RDFTermTypeConstant> createConversionMap(
+    public synchronized ImmutableBiMap<DBConstant, RDFTermTypeConstant> createConversionMap(
             Collection<RDFTermTypeConstant> termTypeConstants) {
         return intToTypeMap.entrySet().stream()
                 .filter(e -> termTypeConstants.contains(e.getValue()))
